@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hey evan</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0E0A06;
+      color: #D8C8B0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100vh;
+      padding: 40px 28px;
+      text-align: center;
+    }
+    .screen.active { display: flex; }
+
+    /* ── Home ── */
+    .for-label  { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #28180A; margin-bottom: 8px; }
+    .name-label { font-size: 16px; color: #4A3020; margin-bottom: 52px; letter-spacing: 1.5px; }
+    .urge-btn {
+      background: none;
+      border: 1.5px solid #3A2410;
+      color: #B08050;
+      font-size: 17px;
+      padding: 22px 48px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, transform 0.1s;
+    }
+    .urge-btn:hover  { border-color: #7A5030; color: #D0A060; }
+    .urge-btn:active { transform: scale(0.97); }
+    .home-sub { margin-top: 36px; font-size: 12px; color: #1E1006; }
+
+    /* ── Shared text ── */
+    .big-text {
+      font-size: 27px; font-weight: 300; color: #D8C8A8;
+      line-height: 1.55; max-width: 280px; white-space: pre-line; margin-bottom: 14px;
+    }
+    .sub-text {
+      font-size: 15px; color: #5A4030;
+      line-height: 1.8; max-width: 250px; margin-bottom: 40px;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #7C4820, #4E2C0C);
+      border: none; color: #EAC880; font-size: 15px;
+      padding: 15px 38px; border-radius: 30px; cursor: pointer;
+      box-shadow: 0 0 32px rgba(120,70,20,0.28);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover  { opacity: 0.85; }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-ghost {
+      background: none; border: 1px solid #281808; color: #4A3020;
+      font-size: 13px; padding: 10px 26px; border-radius: 20px;
+      cursor: pointer; margin-top: 14px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: #8A6040; border-color: #5A3820; }
+
+    /* ── Intro text ── */
+    .intro-text {
+      font-size: 30px; font-weight: 300; line-height: 1.55;
+      color: #C8B898; max-width: 300px;
+      opacity: 0; transition: opacity 0.5s ease; white-space: pre-line;
+    }
+
+    /* ── Melody game ── */
+    .game-meta   { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: #2E2818; margin-bottom: 8px; }
+    .round-label { font-size: 18px; font-weight: 600; color: #B8A888; margin-bottom: 5px; }
+    .game-status { font-size: 13px; color: #4A3828; min-height: 20px; margin-bottom: 30px; }
+
+    .seq-dots { display: flex; gap: 10px; margin-bottom: 36px; min-height: 14px; }
+    .dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #1A1008; border: 1.5px solid #2A1A08;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .dot.active  { border-color: #B08040; }
+    .dot.correct { background: #34D399; border-color: #34D399; transform: scale(1.2); }
+    .dot.wrong   { background: #F87171; border-color: #F87171; }
+
+    .keys { display: flex; gap: 14px; justify-content: center; margin-bottom: 36px; }
+    .key {
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid;
+      background: transparent; cursor: pointer; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.08s, background 0.12s, box-shadow 0.12s;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .key:active { transform: scale(0.9); }
+    .key[data-n="0"] { border-color: #F59E0B; color: #F59E0B; }
+    .key[data-n="1"] { border-color: #F472B6; color: #F472B6; }
+    .key[data-n="2"] { border-color: #38BDF8; color: #38BDF8; }
+    .key[data-n="3"] { border-color: #4ADE80; color: #4ADE80; }
+    .key[data-n="4"] { border-color: #A78BFA; color: #A78BFA; }
+    .key.lit[data-n="0"] { background: rgba(245,158,11,0.85);  box-shadow: 0 0 28px rgba(245,158,11,0.7);  transform: scale(1.14); color:#fff; }
+    .key.lit[data-n="1"] { background: rgba(244,114,182,0.85); box-shadow: 0 0 28px rgba(244,114,182,0.7); transform: scale(1.14); color:#fff; }
+    .key.lit[data-n="2"] { background: rgba(56,189,248,0.85);  box-shadow: 0 0 28px rgba(56,189,248,0.7);  transform: scale(1.14); color:#fff; }
+    .key.lit[data-n="3"] { background: rgba(74,222,128,0.85);  box-shadow: 0 0 28px rgba(74,222,128,0.7);  transform: scale(1.14); color:#fff; }
+    .key.lit[data-n="4"] { background: rgba(167,139,250,0.85); box-shadow: 0 0 28px rgba(167,139,250,0.7); transform: scale(1.14); color:#fff; }
+    .key.wrong { animation: shake 0.38s ease; }
+    @keyframes shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-7px); } 60% { transform:translateX(7px); } }
+
+    .game-actions { display: flex; gap: 14px; align-items: center; }
+    .replay-btn {
+      background: none; border: 1px solid #252018; color: #3E3018;
+      padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px;
+      transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+    .replay-btn:not(:disabled):hover { color: #7A6030; border-color: #4E3820; }
+    .replay-btn:disabled { opacity: 0.2; cursor: default; }
+    .skip-btn {
+      background: none; border: none; color: #2A2010; font-size: 12px;
+      cursor: pointer; padding: 8px 4px; transition: color 0.2s;
+    }
+    .skip-btn:hover { color: #4A3820; }
+
+    /* ── Timer ── */
+    .timer-label   { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #301A08; margin-bottom: 4px; }
+    .timer-display { font-size: 42px; font-weight: 200; color: #7A5030; letter-spacing: 4px; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+
+    /* ── Anim sections ── */
+    .anim-section { display: none; flex-direction: column; align-items: center; margin: 14px 0 24px; }
+    .anim-section.active { display: flex; }
+
+    /* Steam / smoke */
+    .wisp-row { display: flex; gap: 13px; height: 48px; align-items: flex-end; }
+    .wisp {
+      width: 4px; border-radius: 4px; background: rgba(200,150,80,0.3);
+      animation: rise 2.6s ease-in-out infinite;
+    }
+    .wisp:nth-child(1) { height: 22px; animation-delay: 0s; }
+    .wisp:nth-child(2) { height: 34px; animation-delay: 0.6s; }
+    .wisp:nth-child(3) { height: 18px; animation-delay: 1.2s; }
+    .wisp.smoke { background: rgba(160,140,120,0.2); }
+    @keyframes rise {
+      0%   { transform: translateY(0) scaleX(1);      opacity: 0.4; }
+      50%  { transform: translateY(-14px) scaleX(1.5); opacity: 0.1; }
+      100% { transform: translateY(0) scaleX(1);      opacity: 0.4; }
+    }
+
+    /* Campfire flicker */
+    @keyframes flicker {
+      0%,100% { transform: scaleX(1) skewX(0deg); }
+      30%      { transform: scaleX(0.95) skewX(2deg); }
+      70%      { transform: scaleX(1.05) skewX(-2deg); }
+    }
+    #flame-inner { animation: flicker 0.45s ease-in-out infinite; transform-origin: 90px 152px; }
+
+    /* Cycling parallax */
+    @keyframes cy-far      { from { transform: translateX(0); }      to { transform: translateX(-190px); } }
+    @keyframes cy-med      { from { transform: translateX(0); }      to { transform: translateX(-190px); } }
+    @keyframes cy-wheel    { from { transform: rotate(0deg); }       to { transform: rotate(360deg); } }
+    @keyframes cy-bird-fly { from { transform: translateX(195px); }  to { transform: translateX(-15px); } }
+    .cy-trees-far { animation: cy-far  11s linear infinite; }
+    .cy-gnd-marks { animation: cy-med   4s linear infinite; }
+    .cy-bushes    { animation: cy-med   5s linear infinite; }
+    .cy-wheel     { transform-box: fill-box; transform-origin: center; animation: cy-wheel 0.5s linear infinite; }
+    .cy-bird-1    { animation: cy-bird-fly  9s linear infinite; }
+    .cy-bird-2    { animation: cy-bird-fly 13s linear infinite 4.5s; }
+    .cy-bird-3    { animation: cy-bird-fly  7s linear infinite 1.5s; }
+
+    /* ── Check-in ── */
+    .checkin-q   { font-size: 24px; font-weight: 300; color: #D8C8A0; line-height: 1.55; margin-bottom: 8px; }
+    .checkin-sub { font-size: 14px; color: #4A3828; margin-bottom: 44px; }
+    .checkin-btns { display: flex; gap: 12px; }
+    .btn-yes {
+      background: none; border: 1px solid #2A1808; color: #5A4030;
+      font-size: 15px; padding: 14px 28px; border-radius: 12px; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-yes:hover { border-color: #5A3820; color: #9A7050; }
+    .btn-no {
+      background: linear-gradient(135deg, #2A4A18, #1A300A);
+      border: none; color: #90C060; font-size: 15px;
+      padding: 14px 28px; border-radius: 12px; cursor: pointer;
+      box-shadow: 0 0 24px rgba(50,90,20,0.28);
+    }
+
+    /* ── Done ── */
+    .done-icon { font-size: 36px; margin-bottom: 28px; animation: breathe 3.5s ease-in-out infinite; }
+    @keyframes breathe {
+      0%,100% { opacity: 0.5; transform: scale(1);    }
+      50%      { opacity: 1;   transform: scale(1.07); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Home ── -->
+<div class="screen active" id="s-home">
+  <p class="for-label">made for</p>
+  <p class="name-label">evan ✦</p>
+  <button class="urge-btn" onclick="startFocusIntro()">i'm struggling</button>
+  <p class="home-sub">from your friends, with love</p>
+</div>
+
+<!-- ── Intro ── -->
+<div class="screen" id="s-intro">
+  <p class="intro-text" id="intro-text"></p>
+</div>
+
+<!-- ── Melody Game ── -->
+<div class="screen" id="s-game">
+  <p class="game-meta">listen &amp; repeat</p>
+  <p class="round-label" id="round-label"></p>
+  <p class="game-status" id="game-status"></p>
+  <div class="seq-dots" id="seq-dots"></div>
+  <div class="keys">
+    <button class="key" data-n="0" onclick="onTap(0)">♩</button>
+    <button class="key" data-n="1" onclick="onTap(1)">♩</button>
+    <button class="key" data-n="2" onclick="onTap(2)">♩</button>
+    <button class="key" data-n="3" onclick="onTap(3)">♩</button>
+    <button class="key" data-n="4" onclick="onTap(4)">♩</button>
+  </div>
+  <div class="game-actions">
+    <button class="replay-btn" id="replay-btn" onclick="manualReplay()" disabled>↺ replay</button>
+    <button class="skip-btn"   onclick="skipRound()">skip →</button>
+  </div>
+</div>
+
+<!-- ── After Game Check-in ── -->
+<div class="screen" id="s-after-game">
+  <p class="checkin-q">any quieter?</p>
+  <p class="checkin-sub">still caught in it?</p>
+  <div class="checkin-btns">
+    <button class="btn-yes" onclick="startBrew()">yeah, a bit</button>
+    <button class="btn-no"  onclick="goTo('s-done')">nope, i'm okay</button>
+  </div>
+</div>
+
+<!-- ── Brew / Wait ── -->
+<div class="screen" id="s-brew">
+  <p class="timer-label" id="timer-label">brewing</p>
+  <div class="timer-display" id="timer-display">3:00</div>
+
+  <!-- Coffee -->
+  <div class="anim-section" id="anim-coffee">
+    <div class="wisp-row">
+      <div class="wisp"></div><div class="wisp"></div><div class="wisp"></div>
+    </div>
+    <svg viewBox="0 0 190 178" width="190" height="178" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mug-body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#F6EAD4"/><stop offset="100%" stop-color="#E4D0AE"/>
+        </linearGradient>
+        <linearGradient id="coffee-color" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8A4418"/><stop offset="100%" stop-color="#3C1804"/>
+        </linearGradient>
+        <clipPath id="cup-clip">
+          <rect x="30" y="56" width="108" height="100" rx="14"/>
+        </clipPath>
+      </defs>
+      <ellipse cx="84" cy="168" rx="64" ry="7" fill="#2A1408" opacity="0.4"/>
+      <rect x="27" y="52" width="114" height="110" rx="22" fill="url(#mug-body)" stroke="#C09050" stroke-width="2.5"/>
+      <rect id="coffee-fill" x="30" y="156" width="108" height="0" fill="url(#coffee-color)" clip-path="url(#cup-clip)"/>
+      <ellipse id="foam" cx="84" cy="58" rx="50" ry="7" fill="#F4E8CC" clip-path="url(#cup-clip)" opacity="0"/>
+      <rect x="24" y="50" width="120" height="14" rx="7" fill="#C09050"/>
+      <path d="M 141,74 Q 178,74 178,107 Q 178,140 141,140" fill="none" stroke="#B88040" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 141,79 Q 171,79 171,107 Q 171,135 141,135" fill="none" stroke="#D8A860" stroke-width="5.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Campfire -->
+  <div class="anim-section" id="anim-campfire">
+    <div class="wisp-row">
+      <div class="wisp smoke"></div><div class="wisp smoke"></div><div class="wisp smoke"></div>
+    </div>
+    <svg viewBox="0 0 190 178" width="190" height="178" xmlns="http://www.w3.org/2000/svg">
+      <!-- Ground -->
+      <ellipse cx="90" cy="165" rx="58" ry="7" fill="#1A0E06" opacity="0.5"/>
+      <!-- Logs -->
+      <rect x="48" y="148" width="84" height="13" rx="6.5" fill="#3D2008" transform="rotate(-22 90 154)"/>
+      <rect x="48" y="148" width="84" height="13" rx="6.5" fill="#2D1606" transform="rotate(22 90 154)"/>
+      <!-- Ember dots -->
+      <circle cx="68" cy="152" r="2.5" fill="#F59E0B" opacity="0.5">
+        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="1.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="112" cy="150" r="2" fill="#FCD34D" opacity="0.4">
+        <animate attributeName="opacity" values="0.4;0.05;0.4" dur="1.1s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Flame (scale controlled by JS, flicker by CSS) -->
+      <g id="flame-scale" style="transform-origin:90px 152px; transform:scaleY(0.04)">
+        <g id="flame-inner">
+          <!-- Outer flame -->
+          <path d="M 90,152 Q 58,138 60,106 Q 68,78 90,60 Q 112,78 120,106 Q 122,138 90,152 Z"
+                fill="#F59E0B" opacity="0.82"/>
+          <!-- Mid flame -->
+          <path d="M 90,152 Q 70,140 72,114 Q 79,92 90,78 Q 101,92 108,114 Q 110,140 90,152 Z"
+                fill="#FCD34D"/>
+          <!-- Core flame -->
+          <path d="M 90,152 Q 80,143 81,124 Q 86,108 90,100 Q 94,108 99,124 Q 100,143 90,152 Z"
+                fill="#FEF9C3" opacity="0.9"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Cycling -->
+  <div class="anim-section" id="anim-cycling">
+    <svg viewBox="0 0 190 178" width="190" height="178" xmlns="http://www.w3.org/2000/svg" style="overflow:hidden">
+      <!-- Far pine trees (scroll slow) -->
+      <g class="cy-trees-far">
+        <polygon points="20,130 25,102 30,130"    fill="#1A0E06" opacity="0.4"/>
+        <polygon points="50,128 56,96 62,128"     fill="#1A0E06" opacity="0.3"/>
+        <polygon points="84,126 90,100 96,126"    fill="#1A0E06" opacity="0.35"/>
+        <polygon points="120,128 126,98 132,128"  fill="#140A04" opacity="0.3"/>
+        <polygon points="156,130 161,105 166,130" fill="#1A0E06" opacity="0.4"/>
+        <!-- copies at +190 for seamless loop -->
+        <polygon points="210,130 215,102 220,130"   fill="#1A0E06" opacity="0.4"/>
+        <polygon points="240,128 246,96 252,128"    fill="#1A0E06" opacity="0.3"/>
+        <polygon points="274,126 280,100 286,126"   fill="#1A0E06" opacity="0.35"/>
+        <polygon points="310,128 316,98 322,128"    fill="#140A04" opacity="0.3"/>
+        <polygon points="346,130 351,105 356,130"   fill="#1A0E06" opacity="0.4"/>
+      </g>
+
+      <!-- Hill (static) -->
+      <path d="M 0,178 L 0,162 C 50,162 100,140 148,82 C 162,64 172,50 185,34 L 185,178 Z"
+            fill="#140A04" opacity="0.7"/>
+      <path d="M 0,162 C 50,162 100,140 148,82 C 162,64 172,50 185,34"
+            fill="none" stroke="#3A2010" stroke-width="2" opacity="0.5"/>
+
+      <!-- Ground marks (scroll med-fast) -->
+      <g class="cy-gnd-marks">
+        <rect x="8"   y="158" width="10" height="1.5" rx="1" fill="#3A2010" opacity="0.5"/>
+        <rect x="47"  y="154" width="8"  height="1.5" rx="1" fill="#3A2010" opacity="0.4"/>
+        <rect x="88"  y="149" width="8"  height="1.5" rx="1" fill="#3A2010" opacity="0.4"/>
+        <rect x="128" y="140" width="7"  height="1.5" rx="1" fill="#3A2010" opacity="0.35"/>
+        <rect x="163" y="130" width="6"  height="1.5" rx="1" fill="#3A2010" opacity="0.3"/>
+        <!-- copies at +190 -->
+        <rect x="198" y="158" width="10" height="1.5" rx="1" fill="#3A2010" opacity="0.5"/>
+        <rect x="237" y="154" width="8"  height="1.5" rx="1" fill="#3A2010" opacity="0.4"/>
+        <rect x="278" y="149" width="8"  height="1.5" rx="1" fill="#3A2010" opacity="0.4"/>
+        <rect x="318" y="140" width="7"  height="1.5" rx="1" fill="#3A2010" opacity="0.35"/>
+        <rect x="353" y="130" width="6"  height="1.5" rx="1" fill="#3A2010" opacity="0.3"/>
+      </g>
+
+      <!-- Near bushes (scroll medium) -->
+      <g class="cy-bushes">
+        <ellipse cx="18"  cy="163" rx="13" ry="5" fill="#1A0E06" opacity="0.5"/>
+        <ellipse cx="63"  cy="161" rx="10" ry="4" fill="#150A04" opacity="0.4"/>
+        <ellipse cx="110" cy="157" rx="12" ry="4" fill="#1A0E06" opacity="0.5"/>
+        <ellipse cx="154" cy="152" rx="9"  ry="3" fill="#150A04" opacity="0.4"/>
+        <!-- copies at +190 -->
+        <ellipse cx="208" cy="163" rx="13" ry="5" fill="#1A0E06" opacity="0.5"/>
+        <ellipse cx="253" cy="161" rx="10" ry="4" fill="#150A04" opacity="0.4"/>
+        <ellipse cx="300" cy="157" rx="12" ry="4" fill="#1A0E06" opacity="0.5"/>
+        <ellipse cx="344" cy="152" rx="9"  ry="3" fill="#150A04" opacity="0.4"/>
+      </g>
+
+      <!-- Static cyclist -->
+      <g style="transform: translate(78px, 138px) rotate(-22deg)">
+        <!-- Rear wheel (spinning) -->
+        <g class="cy-wheel">
+          <circle cx="-14" cy="0" r="11" fill="none" stroke="#C09050" stroke-width="2.5"/>
+          <line x1="-14" y1="-11" x2="-14" y2="11" stroke="#C09050" stroke-width="1" opacity="0.4"/>
+          <line x1="-25" y1="0"   x2="-3"  y2="0"  stroke="#C09050" stroke-width="1" opacity="0.4"/>
+          <line x1="-22" y1="-7"  x2="-6"  y2="7"  stroke="#C09050" stroke-width="1" opacity="0.25"/>
+          <line x1="-22" y1="7"   x2="-6"  y2="-7" stroke="#C09050" stroke-width="1" opacity="0.25"/>
+        </g>
+        <!-- Front wheel (spinning) -->
+        <g class="cy-wheel">
+          <circle cx="14" cy="0" r="11" fill="none" stroke="#C09050" stroke-width="2.5"/>
+          <line x1="14" y1="-11" x2="14" y2="11" stroke="#C09050" stroke-width="1" opacity="0.4"/>
+          <line x1="3"  y1="0"   x2="25" y2="0"  stroke="#C09050" stroke-width="1" opacity="0.4"/>
+          <line x1="6"  y1="-7"  x2="22" y2="7"  stroke="#C09050" stroke-width="1" opacity="0.25"/>
+          <line x1="6"  y1="7"   x2="22" y2="-7" stroke="#C09050" stroke-width="1" opacity="0.25"/>
+        </g>
+        <!-- Frame -->
+        <line x1="-14" y1="0"   x2="0"  y2="-16" stroke="#C09050" stroke-width="2.5"/>
+        <line x1="0"   y1="-16" x2="14" y2="0"   stroke="#C09050" stroke-width="2.5"/>
+        <line x1="-14" y1="0"   x2="14" y2="0"   stroke="#B08040" stroke-width="2" opacity="0.5"/>
+        <!-- Seat post + seat -->
+        <line x1="0"  y1="-16" x2="0"  y2="-23" stroke="#C09050" stroke-width="2"/>
+        <line x1="-4" y1="-23" x2="4"  y2="-23" stroke="#C09050" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Handlebar -->
+        <line x1="14" y1="0"   x2="14" y2="-14" stroke="#C09050" stroke-width="2"/>
+        <line x1="10" y1="-14" x2="19" y2="-14" stroke="#C09050" stroke-width="2" stroke-linecap="round"/>
+        <!-- Rider body -->
+        <line x1="0"  y1="-23" x2="9"  y2="-31" stroke="#D8C0A0" stroke-width="3" stroke-linecap="round"/>
+        <!-- Rider arm -->
+        <line x1="6"  y1="-28" x2="15" y2="-19" stroke="#D8C0A0" stroke-width="2" stroke-linecap="round"/>
+        <!-- Head -->
+        <circle cx="11" cy="-37" r="6" fill="#D8C0A0"/>
+        <!-- Helmet -->
+        <path d="M 6,-41 Q 11,-47 16,-41 Q 16,-38 11,-38 Q 6,-38 6,-41 Z" fill="#C09050"/>
+      </g>
+
+      <!-- Birds (fly right to left) -->
+      <g class="cy-bird-1">
+        <path d="M 0,32 Q 4,27 8,32" fill="none" stroke="#5A4030" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <g class="cy-bird-2">
+        <path d="M 0,46 Q 4,41 8,46" fill="none" stroke="#4A3828" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <g class="cy-bird-3">
+        <path d="M 0,22 Q 3,18 6,22" fill="none" stroke="#5A4030" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <p class="sub-text" id="brew-sub" style="margin-bottom:0"></p>
+</div>
+
+<!-- ── After Brew Check-in ── -->
+<div class="screen" id="s-after-brew">
+  <div class="done-icon">✦</div>
+  <p class="checkin-q" id="brew-done-msg">coffee's ready.</p>
+  <p class="checkin-sub">still in it?</p>
+  <div class="checkin-btns">
+    <button class="btn-yes" onclick="showStillUrge()">yeah, still a bit</button>
+    <button class="btn-no"  onclick="goTo('s-done')">nope, i'm okay</button>
+  </div>
+</div>
+
+<!-- ── Still Have Urge ── -->
+<div class="screen" id="s-still-urge">
+  <p class="big-text">you've already<br>waited <span id="waited-label">a while</span>.</p>
+  <p class="sub-text">that's genuinely hard, evan.<br><br>the urge is weaker than it was,<br>even if it doesn't feel like it.<br><br>you don't have to feel okay<br>to be okay.</p>
+  <button class="btn-primary" onclick="startBrew()">wait a little longer</button>
+  <button class="btn-ghost"   onclick="goTo('s-go-ahead')">i need to do it</button>
+</div>
+
+<!-- ── Go Ahead ── -->
+<div class="screen" id="s-go-ahead">
+  <p class="big-text">that's okay.</p>
+  <p class="sub-text">you showed up and tried.<br>that's not nothing, evan.</p>
+  <button class="btn-ghost" style="margin-top:32px" onclick="goTo('s-home')">done</button>
+</div>
+
+<!-- ── Done ── -->
+<div class="screen" id="s-done">
+  <div class="done-icon">✦</div>
+  <p class="big-text">the urge passed<br>on its own.</p>
+  <p class="sub-text">not because you convinced yourself.<br>just because time passed.<br><br>that's all it ever takes.</p>
+  <button class="btn-ghost" style="margin-top:32px" onclick="goTo('s-home')">done</button>
+</div>
+
+<script>
+// ─── Navigation ───────────────────────────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── Audio ────────────────────────────────────────────────────────────────
+let actx = null;
+function ctx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+const FREQS = [261.63, 293.66, 329.63, 392.00, 440.00];
+function playNote(n, when, dur = 0.55) {
+  const c = ctx(), t = when;
+  [[1, 0.36], [2, 0.09]].forEach(([mult, vol]) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(FREQS[n] * mult, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur * (mult === 1 ? 1 : 0.65));
+    o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function playSuccess() {
+  const c = ctx(), now = c.currentTime;
+  [2, 3, 4].forEach((n, i) => playNote(n, now + i * 0.16, 0.5));
+}
+function playFail() {
+  const c = ctx(), o = c.createOscillator(), g = c.createGain();
+  o.connect(g); g.connect(c.destination);
+  o.type = 'sine';
+  o.frequency.setValueAtTime(190, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(120, c.currentTime + 0.26);
+  g.gain.setValueAtTime(0.15, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.26);
+  o.start(); o.stop(c.currentTime + 0.3);
+}
+
+// ─── Melody game ──────────────────────────────────────────────────────────
+const INTRO_MSGS = ["okay, evan.", "just listen.", "then play it back."];
+let sequence = [], progress = [], gameRound = 0;
+let busy = false, canTap = false, autoRetries = 0, manualReplays = 0;
+const ROUNDS = 3, SEQ_LENS = [4, 4, 5], GAP = 650;
+const MAX_RETRIES = 2, MAX_REPLAYS = 2;
+
+function showStillUrge() {
+  const s = totalWaitSecs;
+  let label;
+  if (s < 60)       label = `${s} seconds`;
+  else if (s < 120) label = '1 minute';
+  else              label = `${Math.round(s / 60)} minutes`;
+  document.getElementById('waited-label').textContent = label;
+  goTo('s-still-urge');
+}
+
+function startFocusIntro() {
+  totalWaitSecs = 0;
+  ctx();
+  gameRound = 0;
+  goTo('s-intro');
+  const el = document.getElementById('intro-text');
+  let i = 0;
+  function next() {
+    el.style.transition = 'none'; el.style.opacity = 0;
+    setTimeout(() => {
+      el.textContent = INTRO_MSGS[i];
+      el.style.transition = 'opacity 0.5s ease'; el.style.opacity = 1;
+      i++;
+      if (i < INTRO_MSGS.length) setTimeout(next, 1700);
+      else setTimeout(startRound, 1800);
+    }, 350);
+  }
+  next();
+}
+
+function startRound() {
+  progress = []; autoRetries = 0; manualReplays = 0; canTap = false; busy = false;
+  sequence = Array.from({ length: SEQ_LENS[gameRound] }, () => Math.floor(Math.random() * 5));
+  document.getElementById('round-label').textContent = `Round ${gameRound + 1} of ${ROUNDS}`;
+  document.getElementById('game-status').textContent = '';
+  document.getElementById('replay-btn').disabled = true;
+  renderDots();
+  goTo('s-game');
+  setTimeout(playSeq, 600);
+}
+
+function renderDots() {
+  const c = document.getElementById('seq-dots');
+  c.innerHTML = '';
+  sequence.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.id = `dot-${i}`;
+    c.appendChild(d);
+  });
+}
+
+function playSeq() {
+  if (busy) return;
+  busy = true; canTap = false;
+  document.getElementById('game-status').textContent = 'listen…';
+  document.getElementById('replay-btn').disabled = true;
+  const keys = document.querySelectorAll('.key');
+  const now  = ctx().currentTime + 0.05;
+  sequence.forEach((n, i) => {
+    playNote(n, now + i * (GAP / 1000), 0.5);
+    setTimeout(() => {
+      keys[n].classList.add('lit');
+      setTimeout(() => keys[n].classList.remove('lit'), 430);
+    }, i * GAP);
+  });
+  setTimeout(() => {
+    busy = false; canTap = true; progress = []; renderDots();
+    document.getElementById('game-status').textContent = 'your turn ↓';
+    if (manualReplays < MAX_REPLAYS) document.getElementById('replay-btn').disabled = false;
+  }, sequence.length * GAP + 350);
+}
+
+function manualReplay() {
+  manualReplays++;
+  if (manualReplays >= MAX_REPLAYS) document.getElementById('replay-btn').disabled = true;
+  progress = []; renderDots(); playSeq();
+}
+
+function onTap(n) {
+  if (!canTap || busy) return;
+  const keys = document.querySelectorAll('.key');
+  const pos  = progress.length;
+  playNote(n, ctx().currentTime, 0.38);
+  keys[n].classList.add('lit');
+  setTimeout(() => keys[n].classList.remove('lit'), 340);
+
+  if (n === sequence[pos]) {
+    progress.push(n);
+    const dot = document.getElementById(`dot-${pos}`);
+    if (dot) { dot.classList.remove('active'); dot.classList.add('correct'); }
+    const nxt = document.getElementById(`dot-${pos + 1}`);
+    if (nxt) nxt.classList.add('active');
+    if (progress.length === sequence.length) {
+      canTap = false;
+      document.getElementById('game-status').textContent = '✓';
+      setTimeout(() => { playSuccess(); advanceRound(); }, 400);
+    }
+  } else {
+    keys[n].classList.add('wrong');
+    setTimeout(() => keys[n].classList.remove('wrong'), 380);
+    playFail(); canTap = false; autoRetries++;
+    if (autoRetries >= MAX_RETRIES) {
+      document.getElementById('game-status').textContent = 'close enough — moving on';
+      setTimeout(advanceRound, 1200);
+    } else {
+      document.getElementById('game-status').textContent = 'not quite — listen again';
+      setTimeout(() => { progress = []; renderDots(); }, 600);
+      setTimeout(playSeq, 1100);
+    }
+  }
+}
+
+function advanceRound() {
+  gameRound++;
+  if (gameRound < ROUNDS) setTimeout(startRound, 1000);
+  else setTimeout(() => goTo('s-after-game'), 1200);
+}
+
+function skipRound() {
+  if (busy) return;
+  canTap = false; busy = false;
+  document.getElementById('game-status').textContent = "skipped — that's fine";
+  setTimeout(advanceRound, 900);
+}
+
+// ─── Brew / Wait ──────────────────────────────────────────────────────────
+const BREW_SECS = 180;
+const THEMES = ['coffee', 'campfire', 'cycling'];
+const THEME_LABELS = { coffee: 'brewing', campfire: 'starting', cycling: 'climbing' };
+const THEME_SUBS = {
+  coffee:   "you don't have to fix how you feel.<br>just sit here for a bit.",
+  campfire: "watch the fire.<br>let the feeling burn through.",
+  cycling:  "one pedal at a time.<br>you're almost there."
+};
+const BREW_DONE = {
+  coffee: "coffee's ready.", campfire: "fire's going.", cycling: "you made it up."
+};
+
+let timerInterval = null, elapsed = 0, currentTheme = '', totalWaitSecs = 0;
+
+function startBrew() {
+  clearInterval(timerInterval);
+  elapsed = 0;
+  const others = THEMES.filter(t => t !== currentTheme);
+  currentTheme = others[Math.floor(Math.random() * others.length)];
+
+  // Switch anim section
+  document.querySelectorAll('.anim-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`anim-${currentTheme}`).classList.add('active');
+
+  // Labels
+  document.getElementById('timer-label').textContent = THEME_LABELS[currentTheme];
+  document.getElementById('brew-sub').innerHTML = THEME_SUBS[currentTheme];
+  document.getElementById('brew-done-msg').textContent = BREW_DONE[currentTheme];
+
+  updateTimer();
+  resetAnim();
+  goTo('s-brew');
+
+  timerInterval = setInterval(() => {
+    elapsed += 0.05;
+    updateTimer();
+    updateAnim();
+    if (elapsed >= BREW_SECS) {
+      clearInterval(timerInterval);
+      totalWaitSecs += BREW_SECS;
+      setTimeout(() => goTo('s-after-brew'), 700);
+    }
+  }, 50);
+}
+
+function updateTimer() {
+  const rem = Math.max(0, Math.floor(BREW_SECS - elapsed));
+  const m = Math.floor(rem / 60), s = rem % 60;
+  document.getElementById('timer-display').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function resetAnim() {
+  // Coffee
+  document.getElementById('coffee-fill').setAttribute('y', 156);
+  document.getElementById('coffee-fill').setAttribute('height', 0);
+  document.getElementById('foam').setAttribute('opacity', 0);
+  // Campfire
+  document.getElementById('flame-scale').style.transform = 'scaleY(0.04)';
+}
+
+function updateAnim() {
+  const pct = Math.min(1, elapsed / BREW_SECS);
+  if (currentTheme === 'coffee') {
+    const fillH = pct * 97;
+    const fillY = 156 - fillH;
+    document.getElementById('coffee-fill').setAttribute('y', fillY);
+    document.getElementById('coffee-fill').setAttribute('height', fillH);
+    const foam = document.getElementById('foam');
+    if (pct > 0.70) {
+      foam.setAttribute('opacity', Math.min(0.82, ((pct - 0.70) / 0.30) * 0.82));
+      foam.setAttribute('cy', fillY + 7);
+    }
+  } else if (currentTheme === 'campfire') {
+    const scale = 0.04 + 0.96 * pct;
+    document.getElementById('flame-scale').style.transform = `scaleY(${scale})`;
+  }
+}
+</script>
+</body>
+</html>
